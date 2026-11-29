@@ -632,6 +632,29 @@ async function fetchOrder(payment, env) {
   }
 }
 
+// Razorpay Payment Button checkouts (2026-11) arrive with no button id in the
+// payment/order (notes only carry email + phone), so identifyProduct() cannot
+// tell which ₹49 PDF was bought. The download page itself knows the product, so
+// a captured, unlabelled payment whose amount fits the requested product is
+// accepted for that product ONCE: the first claim is stored in KV and the same
+// payment can never unlock a different product afterwards.
+async function claimUnlabelledPayment(payment, requested, env) {
+  if (!requested || !env.PDF_KV || typeof env.PDF_KV.get !== "function") return null;
+  if (!productAmounts(requested, env).includes(Number(payment.amount))) return null;
+  const key = "claim:" + String(payment.id);
+  const prior = await env.PDF_KV.get(key);
+  if (prior && prior !== requested.code) {
+    console.warn("Payment already claimed for another product:", payment.id, prior);
+    return null;
+  }
+  if (!prior) await env.PDF_KV.put(key, requested.code);
+  return {
+    ...requested,
+    objectKey: String(env[requested.objectKeyEnv] || ""),
+    matchedBy: "claim"
+  };
+}
+
 async function identifyProduct(payment, env) {
   const direct = matchConfiguredProduct(payment, env, null);
   if (direct) return direct;
@@ -934,7 +957,8 @@ async function handleVerify(request, env) {
   if (payment.status !== "captured" || payment.currency !== "INR") {
     return verifyJson(request, env, { ok: false, error: "not_captured", status: String(payment.status || "") }, 402);
   }
-  const product = await identifyProduct(payment, env);
+  let product = await identifyProduct(payment, env);
+  if (!product) product = await claimUnlabelledPayment(payment, requested, env);
   if (!product || product.code !== requested.code) {
     return verifyJson(request, env, { ok: false, error: "wrong_product" }, 403);
   }
