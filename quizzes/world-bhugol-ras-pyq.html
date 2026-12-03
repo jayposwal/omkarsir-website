@@ -81,6 +81,8 @@ footer{border-top:1px solid #6d7190;color:var(--navy);padding:.75rem 0 1.2rem;fo
 .download{background:#4a148c;color:white}
 .downloads{background:white;padding:1rem;border:1px solid #dbdeea;border-radius:.8rem;margin:1rem 0}
 .downloads h2{margin-top:0;color:var(--navy)}.downloads p{margin:.45rem 0}
+.pdf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}.download.teacher-board-pdf{background:#fff;color:#382361;border-color:#7b68a5}.download.teacher-board-pdf:hover{background:#f2eef8}.teacher-board-note{color:#4f566f;font-size:.86rem}
+
 .practice-note,.retry-note{border-inline-start:3px solid #c77c30;padding:.46rem .72rem;background:#fff5e6;font-size:.9rem}
 .choice.passive{border-color:#989aa8;background:#f3f3f8}
 .section-label{font-weight:750;margin:.25rem 0}
@@ -328,7 +330,7 @@ footer{border-top:1px solid #6d7190;color:var(--navy);padding:.75rem 0 1.2rem;fo
 <h2 id="result-heading">आपका स्कोर</h2><p id="first-result" hidden></p><p id="result-score" role="status" aria-live="polite">स्कोर में गिने जाने वाले सवाल: 15। अभी कोई विकल्प नहीं चुना गया है।</p>
 <p id="completion" role="status"></p><div class="actions"><button type="button" class="reset" id="retry" hidden>सिर्फ़ गलत सवाल दोहराएँ</button><button type="button" class="reset alt" id="reset">पूरा टेस्ट फिर दें</button><button type="button" class="reset alt" id="leave-retry" hidden>सभी सवाल दिखाएँ</button></div>
 </section>
-<section class="downloads" id="pdf" aria-labelledby="pdf-heading"><h2 id="pdf-heading">PDF डाउनलोड करें</h2><p>विश्व भूगोल · सभी 19 सवाल और समाधान · 5 पेज</p><a class="download" href="./world-bhugol-ras-pyq.pdf" download="world-bhugol-ras-pyq.pdf">↓ पूरी PDF डाउनलोड करें</a></section>
+<section class="downloads" id="pdf" aria-labelledby="pdf-heading"><h2 id="pdf-heading">PDF डाउनलोड करें</h2><p>विश्व भूगोल · सभी 19 सवाल और समाधान · 5 पेज</p><div class="pdf-actions"><a class="download" href="./world-bhugol-ras-pyq.pdf" download="world-bhugol-ras-pyq.pdf">↓ पूरी PDF डाउनलोड करें</a><a class="download teacher-board-pdf" href="https://drive.google.com/file/d/1AYhvP3RbHEZu41QVD2gIK7SD2VOBLViK/view" target="_blank" rel="noopener noreferrer" aria-describedby="teacher-board-note">🔒 Digital Board PDF डाउनलोड</a></div><p id="teacher-board-note" class="teacher-board-note">Digital Board PDF सिर्फ़ शिक्षक के लिए है। डाउनलोड के लिए अधिकृत Google अकाउंट और PDF खोलने के लिए पासवर्ड चाहिए।</p></section>
 </main>
 <footer class="wrap"><strong>NIEOM Academy</strong><a href="https://www.omkarsir.com">omkarsir.com</a><a href="#quiz">ऊपर जाएँ ↑</a></footer>
 <script>
