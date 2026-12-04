@@ -59,4 +59,4 @@ async function test(width){
  await browser.close();
  console.log(width+'px passed: shared navigation preference, one toggle, original light background, World quiz compatibility');
 }
-(async()=>{for(const width of [375,1366])await test(width)})().catch(e=>{console.error(e);process.exit(1)});
+(async()=>{for(const width of [320,375,1366])await test(width)})().catch(e=>{console.error(e);process.exit(1)});
