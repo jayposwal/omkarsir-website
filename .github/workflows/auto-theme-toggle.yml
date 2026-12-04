@@ -1,74 +1,67 @@
-name: Auto-add Quiz Light/Dark Toggle
-
-# Runs whenever new quiz pages are pushed (e.g. by the quiz-generation
-# automation) and makes sure every dark-themed quiz page has the
-# Light/Dark theme toggle button. Safe to re-run — already-patched
-# files are left untouched.
-#
-# NOTE: the same push that adds a new quiz page also triggers seo.yml
-# (SEO: optimize all static pages), which commits and pushes to main
-# around the same time. Without a retry, whichever bot pushes second
-# gets rejected (non-fast-forward) and silently fails. So this job
-# fetches + rebases + retries a few times before giving up.
+name: Shared website Light and Dark mode
 
 on:
   push:
-    branches: [main]
+    branches: [main, stage/shared-site-theme]
     paths:
-      - "quizzes/**.html"
-      - "ES*.html"
+      - "**/*.html"
+      - "**/*.htm"
+      - "assets/css/nied-site-theme.css"
+      - "assets/js/nied-site-theme.js"
+      - "automation/inject_site_theme.py"
+      - "automation/test_site_theme.cjs"
+      - ".github/workflows/auto-theme-toggle.yml"
   workflow_dispatch: {}
 
 permissions:
   contents: write
 
+concurrency:
+  group: site-theme-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  add-theme-toggle:
+  site-theme:
     runs-on: ubuntu-latest
-    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    timeout-minutes: 12
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Inject and audit page inventory
+        run: |
+          python3 automation/inject_site_theme.py
+          python3 automation/inject_site_theme.py --check
+
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.11"
+          node-version: "22"
 
-      - name: Inject theme toggle into any new quiz pages
-        run: python3 automation/inject_theme_toggle.py
+      - name: Test real site templates without changing production
+        run: |
+          npm install --prefix "$RUNNER_TEMP/theme-qa" --no-audit --no-fund playwright@1.54.2
+          "$RUNNER_TEMP/theme-qa/node_modules/.bin/playwright" install chromium --with-deps
+          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/nied-theme-server.log" 2>&1 &
+          NODE_PATH="$RUNNER_TEMP/theme-qa/node_modules" node automation/test_site_theme.cjs
 
-      - name: Commit and push if anything changed (auto-retry on race with other bots)
+      - name: Sync only the HTML theme references
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "niedu-bot"
           git config user.email "email2omkara@gmail.com"
 
-          if git diff --quiet; then
-            echo "No changes to commit."
-            exit 0
-          fi
-
-          git add quizzes/*.html ES*.html 2>/dev/null || true
-          git commit -m "Auto: add Light/Dark toggle to new quiz page(s) [skip ci]"
-
-          n=0
-          until [ "$n" -ge 6 ]; do
-            if git push; then
-              echo "Pushed successfully."
+          for n in 1 2 3 4 5 6; do
+            git add -- '*.html' '*.htm'
+            if git diff --cached --quiet; then
+              echo "All HTML already synchronized."
               exit 0
             fi
-            n=$((n+1))
-            echo "Push rejected (likely racing with another bot, e.g. seo.yml) — retry $n/6"
+            git commit -m "Sitewide: install shared theme on static pages"
+            if git push origin HEAD:main; then exit 0; fi
             git fetch origin main
-            if ! git rebase origin/main; then
-              echo "Rebase conflict — giving up this run, next quiz push will retry."
-              git rebase --abort
-              exit 1
-            fi
-            sleep $((RANDOM % 8 + 3))
+            git reset --hard origin/main
+            python3 automation/inject_site_theme.py
+            python3 automation/inject_site_theme.py --check
           done
-
-          echo "Giving up after 6 attempts."
           exit 1

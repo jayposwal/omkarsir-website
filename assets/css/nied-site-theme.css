@@ -1,0 +1,19 @@
+
+/* Shared theme: neutral canvas, intact images and media, no light-mode recoloring. */
+#nied-site-theme-button{position:fixed;z-index:1001;top:max(.55rem,env(safe-area-inset-top));right:max(.6rem,env(safe-area-inset-right));display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #53668e;border-radius:50%;background:#fff;color:#13254b;box-shadow:0 2px 10px #0002;cursor:pointer;line-height:1;touch-action:manipulation}
+#nied-site-theme-button:hover{border-color:#f09030}
+#nied-site-theme-button:focus-visible{outline:3px solid #e87818;outline-offset:3px}
+#nied-site-theme-button svg{display:block;width:23px;height:23px}
+html[data-nied-theme=dark] #nied-site-theme-button{background:#202d46;color:#ffe1a6;border-color:#a2b2d3;box-shadow:0 2px 10px #0006}
+html[data-nied-theme=dark]{color-scheme:dark}
+html[data-nied-theme=dark]:not([data-nied-native-dark]){background:#111826}
+html[data-nied-theme=light]{color-scheme:light}
+html[data-nied-ready] #themeTgl,html[data-nied-ready] #quiz-theme{display:none!important}
+html[data-nied-theme=dark]:not([data-nied-native-dark]):not([data-nied-sampling]) [data-nied-surface]{background-color:var(--nied-bg)!important}
+html[data-nied-theme=dark]:not([data-nied-native-dark]):not([data-nied-sampling]) [data-nied-gradient]{background-image:var(--nied-gradient)!important}
+html[data-nied-theme=dark]:not([data-nied-native-dark]):not([data-nied-sampling]) [data-nied-ink]{color:var(--nied-fg)!important}
+html[data-nied-theme=dark]:not([data-nied-native-dark]):not([data-nied-sampling]) [data-nied-border]{border-color:var(--nied-edge)!important}
+html[data-nied-theme=dark]:not([data-nied-native-dark]):not([data-nied-sampling]) [data-nied-shadow]{box-shadow:var(--nied-shade)!important}
+@media print{#nied-site-theme-button{display:none!important}}
+#nied-site-theme-button.nied-theme-in-nav{position:static;z-index:auto;flex:none;order:5}
+@media(max-width:390px){#nied-navbar #nied-site-theme-button.nied-theme-in-nav{width:44px;height:44px;margin-inline-start:0}}
